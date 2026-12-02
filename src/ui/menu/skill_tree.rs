@@ -1,5 +1,7 @@
 use crate::ui::menu::types::*;
+use crate::ui::types::*;
 use bevy::prelude::*;
+use bevy::text::FontSourceTemplate;
 use bevy::ui_widgets::Button;
 
 pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
@@ -44,14 +46,14 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 Node::default()
                 Children [
                 TextColor(Color::WHITE)
-                TextFont { font_size: FontSize::Px(12.0) }
+                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
                     Text::new("SKILL SPECIFICATION")
                 ]
                 --
                 Node::default()
                 Children [
                 TextColor(Color::srgb(0.4, 0.4, 0.4))
-                TextFont { font_size: FontSize::Px(10.0) }
+                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
                     Text::new(detail.category_tier.clone())
                 ]
             ]
@@ -78,14 +80,14 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 Node::default()
                 Children [
                 TextColor(Color::WHITE)
-                TextFont { font_size: FontSize::Px(32.0) }
+                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(32.0) }
                     Text::new("[ + ]")
                 ]
                 --
                 Node::default()
                 Children [
                 TextColor(Color::srgb(0.4, 0.4, 0.4))
-                TextFont { font_size: FontSize::Px(10.0) }
+                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
                     Text::new(detail.figure_caption.clone())
                 ]
             ]
@@ -100,21 +102,23 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 Node::default()
                 Children [
                 TextColor(Color::WHITE)
-                TextFont { font_size: FontSize::Px(16.0) }
+                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
                     Text::new(detail.title.clone())
                 ]
                 --
                 Node::default()
                 Children [
                 TextColor(Color::srgb(0.533, 0.533, 0.533))
-                TextFont { font_size: FontSize::Px(10.0) }
+                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
                     Text::new(detail.level_status.clone())
                 ]
                 --
                 Node::default()
                 Children [
                 TextColor(Color::srgb(0.8, 0.8, 0.8))
-                TextFont { font_size: FontSize::Px(11.0) }
+                TextFont {
+                        font: FontSourceTemplate::Handle(FONT_PATH),
+                    font_size: FontSize::Px(HEADING3_FONT_SIZE) }
                     Text::new(detail.description.clone())
                 ]
                 --
@@ -139,7 +143,7 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                                 Node::default()
                                 Children [
                                     TextColor(Color::WHITE)
-                                    TextFont { font_size: FontSize::Px(11.0) }
+                                    TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
                                     Text::new(format!("+ {}", stat))
                                 ]
                             }
@@ -163,7 +167,7 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 Node::default()
                 Children[
                     TextColor(detail_text_color)
-                    TextFont { font_size: FontSize::Px(12.0) }
+                    TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
                     Text::new(if detail.is_max_level {
                         "MAX LEVEL REACHED".to_string()
                     } else {
@@ -177,17 +181,13 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
 
 /// Single reusable skill node widget.
 pub fn skill_node_view(node: SkillNodeData) -> impl Scene {
-    let border_color = if node.is_selected {
-        Color::WHITE
-    } else if node.is_unlocked {
+    let border_color = if node.is_unlocked {
         Color::srgb(0.6, 0.6, 0.6)
     } else {
         Color::srgb(0.2, 0.2, 0.2)
     };
 
-    let bg_color = if node.is_selected {
-        Color::srgb(0.133, 0.133, 0.133)
-    } else if node.is_unlocked {
+    let bg_color = if node.is_unlocked {
         Color::srgb(0.05, 0.05, 0.05)
     } else {
         Color::srgb(0.015, 0.015, 0.015)
@@ -197,36 +197,31 @@ pub fn skill_node_view(node: SkillNodeData) -> impl Scene {
         Node {
             width: px(130.0),
             height: px(70.0),
+            position_type: PositionType::Absolute,
+            left: px(node.position.x * 150. + 30.),
+            top: px(node.position.y * 90. + 30.),
             display: Display::Flex,
             flex_direction: FlexDirection::Column,
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
             padding: UiRect::all(px(6.0)),
-            border: UiRect::all(if node.is_selected { px(2.0) } else { px(1.0) }),
+            border: UiRect::all(px(1.0)),
         }
         BackgroundColor(bg_color)
         BorderColor::all(border_color)
         Children [
             Node::default()
             Children [
-            TextColor(Color::srgb(0.4, 0.4, 0.4))
-            TextFont { font_size: FontSize::Px(9.0) }
-                Text::new(node.code.clone())
-            ]
-            --
-            Node::default()
-            Children [
-
-            TextColor(Color::WHITE)
-            TextFont { font_size: FontSize::Px(11.0) }
+                TextColor(Color::WHITE)
+                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
                 Text::new(node.name.clone())
             ]
             --
             Node::default()
             Children [
             TextColor(Color::srgb(0.667, 0.667, 0.667))
-            TextFont { font_size: FontSize::Px(9.0) }
-                Text::new(node.status_text.clone())
+            TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
+                Text::new(if node.is_unlocked {""} else {"Locked"})
             ]
         ]
     }
@@ -244,42 +239,21 @@ pub fn skill_tree_canvas(nodes: &[SkillNodeData]) -> impl Scene {
         BackgroundColor(Color::BLACK)
         Children [
             Node {
-                width: percent(100.0),
-                height: px(36.0),
-                display: Display::Flex,
-                flex_direction: FlexDirection::Row,
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                padding: UiRect {
-                    left: px(12.0),
-                    right: px(12.0),
-                    top: px(0.0),
-                    bottom: px(0.0),
-                },
-            }
-            BackgroundColor(Color::srgb(0.039, 0.039, 0.039))
-            Children [
-                Node::default()
-                Children [
-                TextColor(Color::WHITE)
-                TextFont { font_size: FontSize::Px(12.0) }
-                    Text::new("NEURAL SPECIALIZATION MATRIX")
-                ]
-            ]
-            --
-            Node {
                 height: percent(100.0),
-                display: Display::Flex,
-                flex_direction: FlexDirection::Row,
-                flex_wrap: FlexWrap::Wrap,
-                justify_content: JustifyContent::SpaceAround,
-                row_gap: px(16.0),
-                column_gap: px(16.0),
                 padding: UiRect::all(px(24.0)),
                 overflow: Overflow::clip(),
             }
             Children [
-                {nodes.iter().map(|node| bsn!{@skill_node_view(node.clone())}).collect::<Vec<_>>()}
+                {
+                    nodes
+                        .iter()
+                        .map(|node|
+                            bsn!
+                            {
+                                @skill_node_view(node.clone())
+                            }
+                        ).collect::<Vec<_>>()
+                }
             ]
         ]
     }

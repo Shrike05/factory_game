@@ -23,28 +23,19 @@ pub fn detail_root_ui() -> impl Scene {
         },
         nodes: vec![
             SkillNodeData {
-                code: "Sm".into(),
                 name: "Smelter".into(),
-                tier: 0,
-                status_text: "Locked".into(),
                 is_unlocked: false,
-                is_selected: true,
+                position: Vec2::new(0., 0.),
             },
             SkillNodeData {
-                code: "Cr".into(),
                 name: "Crusher".into(),
-                tier: 0,
-                status_text: "Locked".into(),
                 is_unlocked: false,
-                is_selected: true,
+                position: Vec2::new(1., 0.),
             },
             SkillNodeData {
-                code: "Fr".into(),
                 name: "Former".into(),
-                tier: 1,
-                status_text: "Locked".into(),
                 is_unlocked: false,
-                is_selected: true,
+                position: Vec2::new(2., 0.),
             },
         ],
     };

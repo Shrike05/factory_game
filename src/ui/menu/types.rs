@@ -26,12 +26,9 @@ pub struct InventoryUiData {
 
 #[derive(Clone, Debug)]
 pub struct SkillNodeData {
-    pub code: String,
     pub name: String,
-    pub tier: u8,
-    pub status_text: String,
     pub is_unlocked: bool,
-    pub is_selected: bool,
+    pub position: Vec2,
 }
 
 #[derive(Clone, Debug)]
