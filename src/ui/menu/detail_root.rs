@@ -9,36 +9,50 @@ use crate::ui::types::*;
 use crate::ui::ui_state::{MenuState, UiState};
 
 pub fn detail_root_ui() -> impl Scene {
-    let skill_tree_data = SkillTreeUiData {
-        selected_detail: SkillDetailData {
-            category_tier: "0".into(),
-            figure_caption: "Smelter Upgrade".into(),
-            title: "Smelter".into(),
-            level_status: "1".into(),
-            description: "Smelt ore into ingots".into(),
-            stats: vec!["0".to_string()],
-            prerequisite: "".into(),
-            cost_points: 100,
-            is_max_level: false,
-        },
-        nodes: vec![
-            SkillNodeData {
-                name: "Smelter".into(),
-                is_unlocked: false,
-                position: Vec2::new(0., 0.),
-            },
-            SkillNodeData {
-                name: "Crusher".into(),
-                is_unlocked: false,
-                position: Vec2::new(1., 0.),
-            },
-            SkillNodeData {
-                name: "Former".into(),
-                is_unlocked: false,
-                position: Vec2::new(2., 0.),
-            },
+    let data = SkillDetailData {
+        title: "Smelter".into(),
+        level_status: "1".into(),
+        description: "Smelt ore into ingots".into(),
+        stats: vec![
+            "Smelts Ore Dust into Ingots".to_string(),
+            "Can cook food but burns it every time".to_string(),
         ],
+        prerequisite: "".into(),
+        cost_points: 100,
+        is_max_level: false,
     };
+    let data2 = SkillDetailData {
+        title: "Crusher".into(),
+        level_status: "1".into(),
+        description: "Crushes things".into(),
+        stats: vec![
+            "Crushes Ore filled Rocks into Ore Dust".to_string(),
+            "Could be used for satisfying crushing videos I guess???".to_string(),
+        ],
+        prerequisite: "".into(),
+        cost_points: 100,
+        is_max_level: false,
+    };
+    let skill_tree_data = vec![
+        SkillNodeData {
+            name: "Smelter".into(),
+            is_unlocked: false,
+            position: Vec2::new(0., 0.),
+            detail_view: data.clone(),
+        },
+        SkillNodeData {
+            name: "Crusher".into(),
+            is_unlocked: false,
+            position: Vec2::new(1., 2.),
+            detail_view: data2.clone(),
+        },
+        SkillNodeData {
+            name: "Former".into(),
+            is_unlocked: false,
+            position: Vec2::new(2., 1.),
+            detail_view: data.clone(),
+        },
+    ];
     let inventory_data = InventoryUiData {
         items_telemetry: vec![
             ItemTelemetry {

@@ -1,5 +1,8 @@
 use bevy::prelude::*;
 
+#[derive(Resource, Default, PartialEq, Clone)]
+pub struct SelectedSkillDetail(pub Option<SkillDetailData>);
+
 #[derive(Clone, Debug)]
 pub struct ItemTelemetry {
     pub title: String,
@@ -29,12 +32,11 @@ pub struct SkillNodeData {
     pub name: String,
     pub is_unlocked: bool,
     pub position: Vec2,
+    pub detail_view: SkillDetailData,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SkillDetailData {
-    pub category_tier: String,
-    pub figure_caption: String,
     pub title: String,
     pub level_status: String,
     pub description: String,

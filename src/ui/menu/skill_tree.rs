@@ -2,19 +2,88 @@ use crate::ui::menu::types::*;
 use crate::ui::types::*;
 use bevy::prelude::*;
 use bevy::text::FontSourceTemplate;
-use bevy::ui_widgets::Button;
+use bevy::ui_widgets::{Activate, Button};
 
-pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
-    let detail_color = if detail.is_max_level {
-        Color::srgb(0.1, 0.1, 0.1)
-    } else {
-        Color::WHITE
+#[derive(Component, Clone, Copy, Default)]
+pub struct SkillStatsContainer;
+#[derive(Component, Clone, Copy, Default)]
+pub struct UpgradeButtonNode;
+
+#[derive(Component, Clone, Copy, PartialEq, Eq, Default)]
+pub enum DetailField {
+    #[default]
+    Caption,
+    Title,
+    Level,
+    Description,
+    UpgradeLabel,
+}
+
+pub fn sync_skill_detail_view(
+    mut commands: Commands,
+    selected: Res<SelectedSkillDetail>,
+    mut fields_q: Query<(&DetailField, &mut Text, Option<&mut TextColor>)>,
+    mut btn_bg_q: Query<&mut BackgroundColor, With<UpgradeButtonNode>>,
+    stats_container_q: Query<Entity, With<SkillStatsContainer>>,
+) {
+    if !selected.is_changed() {
+        return;
+    }
+    let Some(detail) = &selected.0 else {
+        return;
     };
-    let detail_text_color = if detail.is_max_level {
-        Color::srgb(0.5, 0.5, 0.5)
+
+    let (btn_bg, btn_fg, upgrade_label) = if detail.is_max_level {
+        (
+            Color::srgb(0.1, 0.1, 0.1),
+            Color::srgb(0.5, 0.5, 0.5),
+            "MAX LEVEL REACHED".to_string(),
+        )
     } else {
-        Color::BLACK
+        (
+            Color::WHITE,
+            Color::BLACK,
+            format!("UPGRADE SKILL [COST: {} SP]", detail.cost_points),
+        )
     };
+
+    for (field, mut text, maybe_color) in &mut fields_q {
+        match field {
+            DetailField::Caption => **text = format!("{} Upgrade", detail.title),
+            DetailField::Title => **text = detail.title.clone(),
+            DetailField::Level => **text = detail.level_status.clone(),
+            DetailField::Description => **text = detail.description.clone(),
+            DetailField::UpgradeLabel => {
+                **text = upgrade_label.clone();
+                if let Some(mut color) = maybe_color {
+                    *color = TextColor(btn_fg);
+                }
+            }
+        }
+    }
+
+    if let Ok(mut bg) = btn_bg_q.single_inner() {
+        *bg = BackgroundColor(btn_bg);
+    }
+
+    if let Ok(stats_entity) = stats_container_q.single_inner() {
+        commands.entity(stats_entity).despawn_related::<Children>();
+        for stat in &detail.stats {
+            let line = format!("+ {}", stat);
+            commands.entity(stats_entity).with_children(|parent| {
+                parent.spawn((
+                    Text::new(line),
+                    TextColor(Color::WHITE),
+                    TextFont {
+                        font_size: FontSize::Px(HEADING3_FONT_SIZE),
+                        ..default()
+                    },
+                ));
+            });
+        }
+    }
+}
+pub fn skill_detail_view() -> impl Scene {
     bsn! {
         Node {
             width: percent(30.0),
@@ -47,14 +116,7 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 Children [
                 TextColor(Color::WHITE)
                 TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
-                    Text::new("SKILL SPECIFICATION")
-                ]
-                --
-                Node::default()
-                Children [
-                TextColor(Color::srgb(0.4, 0.4, 0.4))
-                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
-                    Text::new(detail.category_tier.clone())
+                    Text::new("SKILL SPECIFICATIONS")
                 ]
             ]
             --
@@ -87,8 +149,10 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 Node::default()
                 Children [
                 TextColor(Color::srgb(0.4, 0.4, 0.4))
-                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
-                    Text::new(detail.figure_caption.clone())
+                TextFont{
+                    font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
+                    Text::new("")
+                    DetailField::Caption
                 ]
             ]
             --
@@ -102,15 +166,19 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 Node::default()
                 Children [
                 TextColor(Color::WHITE)
-                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
-                    Text::new(detail.title.clone())
+                TextFont{
+                    font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
+                    Text::new("")
+                    DetailField::Title
                 ]
                 --
                 Node::default()
                 Children [
                 TextColor(Color::srgb(0.533, 0.533, 0.533))
-                TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
-                    Text::new(detail.level_status.clone())
+                TextFont{
+                    font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(SMALL_FONT_SIZE) }
+                    Text::new("")
+                    DetailField::Level
                 ]
                 --
                 Node::default()
@@ -119,7 +187,8 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 TextFont {
                         font: FontSourceTemplate::Handle(FONT_PATH),
                     font_size: FontSize::Px(HEADING3_FONT_SIZE) }
-                    Text::new(detail.description.clone())
+                    Text::new("")
+                    DetailField::Description
                 ]
                 --
                 Node {
@@ -135,21 +204,9 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                     },
                     border: UiRect::all(px(1.0)),
                 }
+                SkillStatsContainer
                 BackgroundColor(Color::srgb(0.039, 0.039, 0.039))
                 BorderColor::all(Color::srgb(0.133, 0.133, 0.133))
-                Children [
-                    {detail.stats.into_iter().map(|stat|{
-                            bsn!{
-                                Node::default()
-                                Children [
-                                    TextColor(Color::WHITE)
-                                    TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
-                                    Text::new(format!("+ {}", stat))
-                                ]
-                            }
-                        }).collect::<Vec<_>>()
-                    }
-                ]
             ]
             --
             // Action Button
@@ -161,18 +218,16 @@ pub fn skill_detail_view(detail: SkillDetailData) -> impl Scene {
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center
             }
-            BackgroundColor(detail_color)
+            BackgroundColor(Color::srgb(0.1, 0.1, 0.1))
             BorderColor::all(Color::WHITE)
+            UpgradeButtonNode
             Children [
                 Node::default()
                 Children[
-                    TextColor(detail_text_color)
+                    TextColor(Color::BLACK)
                     TextFont{font: FontSourceTemplate::Handle(FONT_PATH),  font_size: FontSize::Px(HEADING3_FONT_SIZE) }
-                    Text::new(if detail.is_max_level {
-                        "MAX LEVEL REACHED".to_string()
-                    } else {
-                        format!("UPGRADE SKILL [COST: {} SP]", detail.cost_points)
-                    })
+                    Text::new("")
+                    DetailField::UpgradeLabel
                 ]
             ]
         ]
@@ -194,6 +249,7 @@ pub fn skill_node_view(node: SkillNodeData) -> impl Scene {
     };
 
     bsn! {
+        Button
         Node {
             width: px(130.0),
             height: px(70.0),
@@ -207,6 +263,11 @@ pub fn skill_node_view(node: SkillNodeData) -> impl Scene {
             padding: UiRect::all(px(6.0)),
             border: UiRect::all(px(1.0)),
         }
+        on(move |event: On<Activate>, mut skill_selection: ResMut<SelectedSkillDetail>|{
+            *skill_selection = SelectedSkillDetail(
+                Some(node.detail_view.clone())
+            );
+        })
         BackgroundColor(bg_color)
         BorderColor::all(border_color)
         Children [
@@ -259,7 +320,7 @@ pub fn skill_tree_canvas(nodes: &[SkillNodeData]) -> impl Scene {
     }
 }
 
-pub fn skill_tree_ui(data: SkillTreeUiData) -> impl Scene {
+pub fn skill_tree_ui(data: Vec<SkillNodeData>) -> impl Scene {
     bsn! {
         Node {
             width: percent(100.0),
@@ -269,10 +330,10 @@ pub fn skill_tree_ui(data: SkillTreeUiData) -> impl Scene {
         }
         Children [
             // 30% Detail View
-            @skill_detail_view(data.selected_detail)
+            @skill_detail_view()
             --
             // 60-70% Node Canvas
-            @skill_tree_canvas(data.nodes.as_slice())
+            @skill_tree_canvas(data.as_slice())
         ]
     }
 }
