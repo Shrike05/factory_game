@@ -4,6 +4,7 @@ use bevy::ui_widgets::Button;
 use crate::ui::menu::inventory_detail::inventory_ui;
 use crate::ui::menu::settings::settings_ui;
 use crate::ui::menu::skill_tree::{skill_detail_view, skill_tree_ui};
+use crate::ui::menu::skill_tree_types::*;
 use crate::ui::menu::types::*;
 use crate::ui::types::*;
 use crate::ui::ui_state::{MenuState, UiState};

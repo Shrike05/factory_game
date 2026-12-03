@@ -1,23 +1,9 @@
+use crate::ui::menu::skill_tree_types::*;
 use crate::ui::menu::types::*;
 use crate::ui::types::*;
 use bevy::prelude::*;
 use bevy::text::FontSourceTemplate;
 use bevy::ui_widgets::{Activate, Button};
-
-#[derive(Component, Clone, Copy, Default)]
-pub struct SkillStatsContainer;
-#[derive(Component, Clone, Copy, Default)]
-pub struct UpgradeButtonNode;
-
-#[derive(Component, Clone, Copy, PartialEq, Eq, Default)]
-pub enum DetailField {
-    #[default]
-    Caption,
-    Title,
-    Level,
-    Description,
-    UpgradeLabel,
-}
 
 pub fn sync_skill_detail_view(
     mut commands: Commands,
@@ -83,6 +69,21 @@ pub fn sync_skill_detail_view(
         }
     }
 }
+
+pub fn apply_skill_tree_offset(
+    offset: Res<SkillTreeOffset>,
+    mut query: Query<&mut UiTransform, With<SkillNode>>,
+) {
+    if !offset.is_changed() {
+        return;
+    }
+
+    for mut ui_transform in &mut query {
+        let pos = offset.0;
+        ui_transform.translation = Val2::px(pos.x, pos.y);
+    }
+}
+
 pub fn skill_detail_view() -> impl Scene {
     bsn! {
         Node {
@@ -249,6 +250,7 @@ pub fn skill_node_view(node: SkillNodeData) -> impl Scene {
     };
 
     bsn! {
+        SkillNode
         Button
         Node {
             width: px(130.0),
@@ -304,6 +306,10 @@ pub fn skill_tree_canvas(nodes: &[SkillNodeData]) -> impl Scene {
                 padding: UiRect::all(px(24.0)),
                 overflow: Overflow::clip(),
             }
+            on(|drag: On<PointerDrag>, mut offset: ResMut<SkillTreeOffset>| {
+                offset.0 += drag.delta;
+                offset.0 = BOUNDING_BOX.clamp_point(offset.0);
+            })
             Children [
                 {
                     nodes
